@@ -1,0 +1,157 @@
+@baseUrl = http://localhost:3000
+
+# Після реєстрації або логіну скопіюй accessToken сюди:
+@accessToken = PASTE_YOUR_ACCESS_TOKEN_HERE
+
+### ─── AUTH ───────────────────────────────────────────
+
+### Реєстрація нового користувача
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "secret123",
+  "name": "Іван"
+}
+
+###
+
+### Реєстрація з помилкою валідації (400)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "ab",
+  "password": "123"
+}
+
+###
+
+### Реєстрація дублікату (409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "secret123",
+  "name": "Іван"
+}
+
+###
+
+### Вхід
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "secret123"
+}
+
+###
+
+### Невірний пароль (401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "wrongpassword"
+}
+
+###
+
+### Оновлення токенів через тіло запиту
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "PASTE_YOUR_REFRESH_TOKEN_HERE"
+}
+
+###
+
+### Профіль поточного користувача
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Вихід
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+
+###
+
+### ─── ANNOUNCEMENTS ───────────────────────────────────
+
+### Список оголошень (публічний)
+GET {{baseUrl}}/announcements
+
+###
+
+### Пошук та сортування
+GET {{baseUrl}}/announcements?search=ноутбук&sort=newest&page=1
+
+###
+
+### Одне оголошення (публічний)
+GET {{baseUrl}}/announcements/1
+
+###
+
+### Створити оголошення (потребує токена)
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Продам ноутбук ASUS",
+  "description": "Відмінний стан, 16GB RAM, SSD 512GB",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+###
+
+### Створити без токена (401)
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Продам ноутбук ASUS",
+  "description": "Відмінний стан, 16GB RAM, SSD 512GB",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+###
+
+### Оновити своє оголошення
+PATCH {{baseUrl}}/announcements/1
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "price": 16500
+}
+
+###
+
+### Оновити чуже оголошення (403)
+PATCH {{baseUrl}}/announcements/999
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "price": 100
+}
+
+###
+
+### Видалити своє оголошення (204)
+DELETE {{baseUrl}}/announcements/1
+Authorization: Bearer {{accessToken}}
